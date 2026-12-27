@@ -1,0 +1,36 @@
+# 三国演义 · 江山如画
+
+[翻开连环画](https://mangooding.github.io/SANGUO/#album/1)　·　[赤壁巡游](https://mangooding.github.io/SANGUO/#lake)　·　[三国群英图](https://mangooding.github.io/SANGUO/#scroll)　·　[人物志](https://mangooding.github.io/SANGUO/#book)
+
+[![曹操、刘备、诸葛亮、孙权与关羽，江天帆影下的五人合绘](art/banner.webp)](https://mangooding.github.io/SANGUO/)
+
+桃园里三人刚拜过天地，江面上王濬的楼船还要近百年才会驶到石头城。六卷二十四幅彩绘，跟着这段故事从头读到尾。也可以从[草船借箭](https://mangooding.github.io/SANGUO/#album/10)翻起，点开鲁肃，看看在雾中陪他坐船的那个人。
+
+## 翻画、游江、认人
+
+- **连环画**选绘百二十回本的二十四个场面，每幅有图说、人物和原著回目。点击画面放大，按左右方向键或在手机上横滑翻页。打开目录可以跳读。每幅都有独立网址。
+- **赤壁巡游**共有六景，每景十二秒。从序幕点「赤壁巡游」会同时开启器乐配乐。拖动环视，滚轮或双指缩放，按空格暂停或继续。点场景中的头像查阅人物。没有 WebGL 时自动改用平面插画。
+- **三国群英图**合绘全册 603 人。可拖动、缩放、搜索定位，点画像进入人物卡。可在网页保存，或[直接下载高清图](art/scroll.jpg)。
+- **人物志**支持按阵营、姓名、表字、身份和情节查找。人物卡内可点关系继续查阅，左右键换人，Esc 关闭。箭头「←」标明从对方小传补入的关系。试读[诸葛亮](https://mangooding.github.io/SANGUO/#book/诸葛亮)和[祝融夫人](https://mangooding.github.io/SANGUO/#book/祝融夫人)。
+
+名录按小说情节编写，含 **1,448 条有方向的关联**。同一对人物可以从双方各记一笔。人物志为选录，回目指向相关段落，未逐一列出人物一生所涉章节。详见[编目与画稿说明](research/编目与画稿.md)。
+
+## 本地阅读和校订
+
+下载仓库并解压，直接打开 [index.html](index.html) 即可离线阅读。也可在目录中运行 `python -m http.server 8000`，访问 `http://localhost:8000`。插画、字体、三维库与配乐均在本地，查原著时会打开维基文库。
+
+| 文件 | 用途 |
+| --- | --- |
+| [蜀吴南中](data/shu-wu.json) · [魏晋](data/wei-jin.json) · [汉室群雄](data/han-qun.json) | 小传、称谓、回目和人物关系 |
+| [人物彩像次序](data/portraits.json) | 名称与图号一一对应，首张图号为 1 |
+| [连环画](js/album.js) | 六卷目录、图说、翻页与人物链接 |
+| [赤壁](js/lake.js) | 船楼、旗帜、江面倒影、雾气、火光与相机运动 |
+| [刻像](js/woodcut.js) · [群英图](js/group.js) | 配角造型、画卷排布和定位 |
+
+编目工具只用 Node.js 内置模块。在仓库根目录运行 `node tools/catalog.cjs` 校验关系、回目、画页和姓名并重建 `data/cast.js`。替换人物彩像或江景后运行 `node tools/offline.cjs` 更新离线贴图。更新名录后，打开「群英图」保存新图并替换 `art/scroll.jpg`。如发现异文或遗漏，欢迎附版本和回目[提出校订](https://github.com/mangooding/SANGUO/issues)。
+
+## 制作与许可
+
+沿用同系列[《水浒世界》](https://github.com/mangooding/SHUIHU)的交互与绘制代码。封面、画页、江景和 96 张彩像由 ImageGen 生成，其余 507 人采用程序绘制的套色刻像。配乐由 Sound 生成。人物容貌、服饰和建筑均为艺术想象。
+
+项目采用 [MIT 许可](LICENSE)。Three.js r160 保留[原 MIT 许可](vendor/THREE-LICENSE.txt)，马善政楷书保留 [SIL Open Font License](type/OFL.txt)。

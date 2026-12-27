@@ -1,0 +1,40 @@
+// Rebuild the browser catalogue from the editable source tables.
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const names = require('../data/portraits.json');
+const cast = ['shu-wu','wei-jin','han-qun'].flatMap(stem=>require('../data/'+stem+'.json'));
+const people = new Map(cast.map(p=>[p.name,p]));
+const errors = [];
+const check=(condition,message)=>{ if(!condition)errors.push(message) };
+for(const [i,n] of names.entries()){
+  check(people.has(n),'画像缺人 '+n);
+  check(fs.existsSync('art/people/'+(i+1)+'.webp'),'画像缺图 '+n);
+  if(people.has(n))people.get(n).portrait=i+1;
+}
+assert.equal(names.length,new Set(names).size);
+const seen=new Set();
+for (const p of cast) {
+  check(!seen.has(p.name),'重名 '+p.name);
+  seen.add(p.name);
+  check(['name','role','bio','group','gender','look'].every(k=>typeof p[k]==='string'&&p[k].trim()),'空字段 '+p.name);
+  check(['男','女'].includes(p.gender),'性别 '+p.name);
+  check(Number.isInteger(p.chapter)&&p.chapter>0&&p.chapter<=120,'回目 '+p.name);
+  check(p.links.length>0,'无关系 '+p.name);
+  const links=new Set();
+  for(const [n,r] of p.links) {
+    check(people.has(n)&&n!==p.name&&r,'关系 '+p.name+' → '+n);
+    check(!links.has(n),'重复关系 '+p.name+' → '+n);
+    links.add(n);
+  }
+}
+const pages=fs.readFileSync('js/album.js','utf8').split('const pages = [')[1].split('];')[0];
+let total=0;
+for(const [,list] of pages.matchAll(/,'([^']+)'\]/g)){
+  check(fs.existsSync('art/story/'+(++total)+'.webp'),'缺图 '+total);
+  for(const n of list.split(' '))check(people.has(n),'画页缺人 '+n);
+}
+assert.equal(total,24);
+if(errors.length){console.error(errors.join('，'));process.exit(1)}
+cast.sort((a,b)=>(a.portrait||1000)-(b.portrait||1000));
+fs.writeFileSync('data/cast.js','window.CAST='+JSON.stringify(cast)+';\n');
+console.log(cast.length+' 人，'+cast.reduce((a,p)=>a+p.links.length,0)+' 条关系，'+names.length+' 张彩像，'+total+' 幅画页');
