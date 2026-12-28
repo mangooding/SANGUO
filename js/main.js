@@ -56,17 +56,36 @@ function route(){
    current=target;sheet=0;renderCard();
  }
 }
+function renderBiography(i){
+ const p=cast[i];
+ $('role').textContent=p.role;
+ $('story').replaceChildren(...p.bio.split('\n').map(t=>el('p','',t)));
+ const source=$('source');
+ source.replaceChildren(el('span','sourceLabel','原著选读'));
+ for(const ch of p.chapters||[p.chapter]){
+   const a=el('a','chapter','第'+ch+'回 ↗');
+   a.href='https://zh.wikisource.org/zh-hans/三國演義/第'+String(ch).padStart(3,'0')+'回';
+   a.target='_blank';a.rel='noopener';
+   a.setAttribute('aria-label','在维基文库阅读《三国演义》第'+ch+'回');
+   source.append(a);
+ }
+ Album.link(i);
+}
 function renderCard(){
  const p=cast[current];
  document.title=p.name+' · 三国演义';
  $('goBack').textContent=stack.length?'‹ '+cast[stack.at(-1)].name:'‹ 返回';
- $('name').textContent=p.name;$('name').style.fontSize=p.name.length>3?'clamp(21px,3.6vw,45px)':'';
- $('alias').textContent=(p.alias||p.group).split(' ').slice(0,2).join(' · ');
+ $('name').textContent=p.name;
+ $('name').dataset.size=p.name.length>=5?'long':p.name.length===4?'medium':'short';
+ const aliases=(p.alias||'').split(' ').filter(a=>a&&a!==p.name.split('（')[0]);
+ $('alias').textContent=aliases.slice(0,2).join(' · ');
+ const moreNames=aliases.slice(2).join(' · ');
+ $('otherNames').textContent=moreNames?'别称　'+moreNames:'';
+ $('alias').title=p.alias||'';
  $('rank').textContent=p.group;
  $('face').src=art(current);$('face').alt=p.name;
- $('role').textContent=p.role;$('story').textContent=p.bio;
- $('source').innerHTML=(p.chapter?'<a target="_blank" rel="noopener" href="https://zh.wikisource.org/zh-hans/三國演義/第'+String(p.chapter).padStart(3,'0')+'回">原著 · 第'+p.chapter+'回 ↗</a>':'百二十回本')+(p.alias?'　'+escapeText(p.alias.split(' ').slice(2).join(' · ')):'');
- Album.link(current);graph();if(!dialog.open)dialog.showModal();
+ renderBiography(current);graph();if(!dialog.open)dialog.showModal();
+ dialog.querySelector('.info').scrollTop=0;
  leaf.scrollTop=0;leaf.classList.remove('flip');leaf.style.setProperty('--x',pos[0]*.55+'px');leaf.style.setProperty('--y',pos[1]*.55+'px');
  void leaf.offsetWidth;leaf.classList.add('flip');pos=[0,0];
 }

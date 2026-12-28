@@ -19,6 +19,10 @@ for (const p of cast) {
   check(['name','role','bio','group','gender','look'].every(k=>typeof p[k]==='string'&&p[k].trim()),'空字段 '+p.name);
   check(['男','女'].includes(p.gender),'性别 '+p.name);
   check(Number.isInteger(p.chapter)&&p.chapter>0&&p.chapter<=120,'回目 '+p.name);
+  check(p.bio.trim()===p.bio && p.bio.split('\n').every(t=>t.trim() && /[。？！》”]$/.test(t)), '小传分段或结尾 '+p.name);
+  if(p.chapters){
+    check(p.chapters.includes(p.chapter)&&p.chapters.every((n,i)=>Number.isInteger(n)&&n>=1&&n<=120&&(!i||n>p.chapters[i-1])),'小传选读回目 '+p.name);
+  }
   check(p.links.length>0,'无关系 '+p.name);
   const links=new Set();
   for(const [n,r] of p.links) {

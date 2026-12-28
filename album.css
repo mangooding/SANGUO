@@ -121,3 +121,71 @@ nav{gap:clamp(20px,3vw,60px)}.homefoot{height:13%}
 @media(max-height:600px) and (orientation:portrait){:root{--nav:78px}header{height:78px}#lineup button{flex-direction:column}}
 @media(max-width:760px){#graph b{font-size:16px}#graph button{width:39%}.center{font-size:16px}#name{font-size:clamp(24px,9vw,46px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* 人物小传 */
+#card{width:min(1100px,94vw)}
+#card .leaf{grid-template-columns:39% 61%;max-height:92dvh}
+#card .info{padding:0 clamp(18px,2.25vw,36px) 18px;scrollbar-width:thin;scrollbar-color:#b79364 transparent}
+#card .cardnav{position:sticky;top:0;background:#f6e9cd url(art/grain.svg);height:52px;z-index:4}
+#card .cardnav button:focus-visible{outline:1px solid #966237;outline-offset:3px}
+.biohead{display:flex;gap:15px;align-items:center;flex-wrap:wrap;margin:3px 0 10px}
+#bioTitle{display:flex;gap:.38em;align-items:center;font:30px var(--call);letter-spacing:.06em;line-height:1.28;color:#832914}
+#bioTitle::before{content:'';display:block;width:5px;height:.93em;background:#a82d1a;clip-path:polygon(6% 7%,93% 0,100% 94%,0 100%)}
+#role{margin:0;padding-left:15px;font-family:inherit;font-size:16px;line-height:1.26;border-left:1px solid #87653c7a;color:#69402a}
+#otherNames:not(:empty){font-size:14px;line-height:1.6;color:#805033;margin:0 0 8px}
+#story{font-size:17px;line-height:1.82;min-height:0;letter-spacing:.035em;line-break:strict;text-align:justify;text-wrap:pretty}
+#story p+p{margin-top:.4em}
+#story p:not(:only-child){text-indent:2em}
+#source{display:flex;align-items:baseline;gap:.45em 1em;flex-wrap:wrap;padding:13px 0 16px;font-size:14px;line-height:1.6}
+#source .sourceLabel{color:#674123}
+#source a,#source a.inStory{color:#92331f;white-space:nowrap;text-decoration-color:#a6714e80;margin-left:0}
+#source a:hover{color:#b02511;text-decoration-color:currentColor}
+#card .relhead{padding-top:12px}
+#card .relhead h3{white-space:nowrap}
+#card #graph{height:clamp(234px,30vh,282px)}
+#card .cardops{padding-top:11px}
+@media(min-width:761px){
+ #card .leaf{overflow:hidden}
+ #card .info{overflow-y:auto;max-height:92dvh;overscroll-behavior:contain}
+ #card .portrait{min-height:min(550px,86dvh);background:linear-gradient(#f4dfb9 37%,#a67850 64%,#172122 88%)}
+ #card #face{object-fit:cover;object-position:50% 15%;height:min(100%,55vw,590px);top:0;bottom:auto;mask-image:linear-gradient(#000 69%,#0009 87%,transparent)}
+ #card #face[src^="data:image/svg"]{object-fit:contain;object-position:50% 60%}
+ #card #name{font-size:clamp(45px,5.5vw,68px)}
+ #card #name[data-size="long"]{font-size:min(3.6vw,45px)}
+}
+@media(max-width:950px) and (min-width:761px){
+ #card .leaf{grid-template-columns:35% 65%}
+ #card #face{height:48vw}
+ #card .portrait{background:linear-gradient(#f4dfb9 22%,#a67850 43%,#172122 74%)}
+ #story{font-size:16px}
+}
+@media(max-width:760px){
+ #card .leaf{display:block;overscroll-behavior:contain}
+ #card .portrait{height:min(28dvh,56vw)}
+ #card .info{padding:0 16px 15px}
+ #card .cardnav{height:43px}
+ #card #face{object-position:50% 30%}
+ #card #name{bottom:37%}
+ #card #name[data-size="medium"]{font-size:min(7.7vw,40px)}
+ #card #name[data-size="long"]{font-size:min(5.65vw,36px)}
+ #card #alias{bottom:13%;line-height:1.45;font-size:clamp(12px,3.6vw,15px);padding:0 10px;text-wrap:balance}
+ .biohead{gap:8px;margin:1px 0 8px}
+ #bioTitle{font-size:24px}
+ #role{font-size:14px;padding-left:9px}
+ #otherNames:not(:empty){font-size:13px;margin:0 0 5px}
+ #story{font-size:16px;line-height:1.76;letter-spacing:.025em}
+ #source{font-size:13px;gap:.42em .78em;padding:10px 0 11px}
+ #card .relhead{flex-wrap:wrap;gap:7px}
+ #card #graph{height:252px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #card .leaf{display:grid;grid-template-columns:34% 66%;overflow:hidden}
+ #card .portrait{height:92dvh;min-height:0;background:linear-gradient(#f3dbb0 33%,#152020 88%)}
+ #card .info{overflow-y:auto;max-height:92dvh}
+ #card #face{width:100%;height:85%;left:0;top:0;mask-image:linear-gradient(#000 65%,transparent)}
+ #card #name,#card #alias{width:100%;text-align:center}
+ #card #name,#card #name[data-size="medium"]{font-size:min(6vw,36px);bottom:13%}
+ #card #name[data-size="long"]{font-size:min(4.3vw,32px)}
+ #card #alias{font-size:13px;bottom:6%}
+ #card #rank{font-size:12px;left:14px;top:14px;right:auto}
+}
