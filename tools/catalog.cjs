@@ -1,20 +1,32 @@
 // Rebuild the browser catalogue from the editable source tables.
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
+const {createHash} = require('node:crypto');
 const names = require('../data/portraits.json');
 const cast = ['shu-wu','wei-jin','han-qun'].flatMap(stem=>require('../data/'+stem+'.json'));
 const people = new Map(cast.map(p=>[p.name,p]));
+const images = new Map();
 const errors = [];
 const check=(condition,message)=>{ if(!condition)errors.push(message) };
 for(const [i,n] of names.entries()){
   check(people.has(n),'画像缺人 '+n);
-  check(fs.existsSync('art/people/'+(i+1)+'.webp'),'画像缺图 '+n);
+  const file='art/people/'+(i+1)+'.webp';
+  if(!fs.existsSync(file))errors.push('画像缺图 '+n);
+  else {
+    const raw=fs.readFileSync(file);
+    check(raw.toString('ascii',0,4)==='RIFF'&&raw.toString('ascii',8,12)==='WEBP','画像格式 '+n);
+    const key=createHash('sha256').update(raw).digest('hex');
+    check(!images.has(key),'重复画像 '+n+' '+images.get(key));
+    images.set(key,n);
+  }
   if(people.has(n))people.get(n).portrait=i+1;
 }
 assert.equal(names.length,new Set(names).size);
+assert.equal(names.length,cast.length,'人物与画像数量不一致');
 const seen=new Set();
 for (const p of cast) {
   check(!seen.has(p.name),'重名 '+p.name);
+  check(p.portrait,'缺少彩像 '+p.name);
   seen.add(p.name);
   check(['name','role','bio','group','gender','look'].every(k=>typeof p[k]==='string'&&p[k].trim()),'空字段 '+p.name);
   check(['男','女'].includes(p.gender),'性别 '+p.name);
@@ -39,6 +51,6 @@ for(const [,list] of pages.matchAll(/,'([^']+)'\]/g)){
 }
 assert.equal(total,24);
 if(errors.length){console.error(errors.join('，'));process.exit(1)}
-cast.sort((a,b)=>(a.portrait||1000)-(b.portrait||1000));
+cast.sort((a,b)=>a.portrait-b.portrait);
 fs.writeFileSync('data/cast.js','window.CAST='+JSON.stringify(cast)+';\n');
 console.log(cast.length+' 人，'+cast.reduce((a,p)=>a+p.links.length,0)+' 条关系，'+names.length+' 张彩像，'+total+' 幅画页');

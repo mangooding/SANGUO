@@ -10,7 +10,7 @@
 
 - **连环画**选绘百二十回本的二十四个场面，每幅有图说、人物和原著回目。点击画面放大，按左右方向键或在手机上横滑翻页。打开目录可以跳读。每幅都有独立网址。
 - **赤壁巡游**共有六景，每景十二秒。从序幕点「赤壁巡游」会同时开启器乐配乐。拖动环视，滚轮或双指缩放，按空格暂停或继续。点场景中的头像查阅人物。没有 WebGL 时自动改用平面插画。
-- **三国群英图**合绘全册 603 人。可拖动、缩放、搜索定位，点画像进入人物卡。可在网页保存，或[直接下载高清图](art/scroll.jpg)。
+- **三国群英图**合绘全册 603 人，每人都有单独绘制的彩色绣像。可拖动、缩放、搜索定位，点画像进入人物卡。点「存为画像」可保存单人像，也可[下载整幅群英图](art/scroll.jpg)。
 - **人物志**收录 603 篇人物小传，支持按阵营、姓名、表字、身份和小传中的情节查找。从连环画或群英图点开人物，也能读到小传。48 位主要人物分两段讲述生平。每篇文末都附有原著选读，点回目即可阅读原文。试读[诸葛亮](https://mangooding.github.io/SANGUO/#book/诸葛亮)、[貂蝉](https://mangooding.github.io/SANGUO/#book/貂蝉)和[祝融夫人](https://mangooding.github.io/SANGUO/#book/祝融夫人)。
 
 在人物卡中点关系图可接着读另一人的故事。箭头「←」标明从对方名下补入的关系。按左右键换人，按 Esc 关闭。
@@ -27,12 +27,12 @@
 | [人物彩像次序](data/portraits.json) | 名称与图号一一对应，首张图号为 1 |
 | [连环画](js/album.js) | 六卷目录、图说、翻页与人物链接 |
 | [赤壁](js/lake.js) | 船楼、旗帜、江面倒影、雾气、火光与相机运动 |
-| [刻像](js/woodcut.js) · [群英图](js/group.js) | 配角造型、画卷排布和定位 |
+| [人物绣像](art/people/) · [群英图](js/group.js) | 603 幅人物彩像、画卷排布和定位 |
 
-编目工具只用 Node.js 内置模块。在仓库根目录运行 `node tools/catalog.cjs` 校验关系、回目、画页和姓名并重建 `data/cast.js`。替换人物彩像或江景后运行 `node tools/offline.cjs` 更新离线贴图。更新名录后，打开「群英图」保存新图并替换 `art/scroll.jpg`。如发现异文或遗漏，欢迎附版本和回目[提出校订](https://github.com/mangooding/SANGUO/issues)。
+编目工具只用 Node.js 内置模块。在仓库根目录运行 `node tools/catalog.cjs` 校验画像、关系、回目、画页和姓名并重建 `data/cast.js`。替换人物彩像或江景后运行 `node tools/offline.cjs` 更新离线贴图。双击本地 `index.html` 打开离线版，进入「群英图」保存合影并替换 `art/scroll.jpg`。线上版先展示这幅合影，放大后再载入可见人物的单幅彩像。如发现异文或遗漏，欢迎附版本和回目[提出校订](https://github.com/mangooding/SANGUO/issues)。
 
 ## 制作与许可
 
-沿用同系列[《水浒世界》](https://github.com/mangooding/SHUIHU)的交互与绘制代码。封面、画页、江景和 96 张彩像由 ImageGen 生成，其余 507 人采用程序绘制的套色刻像。配乐由 Sound 生成。人物容貌、服饰和建筑均为艺术想象。
+沿用同系列[《水浒世界》](https://github.com/mangooding/SHUIHU)的交互方式。封面、画页、江景和 603 张人物绣像由 ImageGen 生成。配乐由 Sound 生成。人物容貌、服饰和建筑均为艺术想象。
 
 项目采用 [MIT 许可](LICENSE)。Three.js r160 保留[原 MIT 许可](vendor/THREE-LICENSE.txt)，马善政楷书保留 [SIL Open Font License](type/OFL.txt)。

@@ -2,8 +2,9 @@
 const $=id=>document.getElementById(id),cast=window.CAST,byName=new Map(cast.map((p,i)=>[p.name,i]));
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e};
 const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-const sources=[];
-const art=i=>sources[i]??=cast[i].portrait?(window.offlineArt?.[cast[i].portrait]||'art/people/'+cast[i].portrait+'.webp'):'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(window.woodcut(cast[i],i));
+const art=i=>window.offlineArt?.[cast[i].portrait]||'art/people/'+cast[i].portrait+'.webp?v=3';
+// The first six plates occupy the three larger front rows of the group painting.
+const principals=96;
 const thumb=i=>'<span class="thumb"><img alt="" src="'+art(i)+'"></span>';
 const links=cast.map(p=>new Map(p.links.map(([n,t])=>[byName.get(n),t])));
 cast.forEach((p,i)=>{p.links.forEach(([n,t])=>{const j=byName.get(n);if(j!=null&&!links[j].has(i))links[j].set(i,'← '+t)})});
@@ -114,7 +115,9 @@ $('download').onclick=async()=>{
  const p=cast[current],a=$('face');await a.decode();
  try{
  const c=el('canvas');c.width=900;c.height=1200;const ctx=c.getContext('2d');ctx.fillStyle='#f4d79d';ctx.fillRect(0,0,900,1200);
- ctx.fillStyle='#a3331e';ctx.beginPath();ctx.arc(450,480,340,0,Math.PI*2);ctx.fill();ctx.drawImage(a,70,35,760,950);
+ const scale=Math.min(832/a.naturalWidth,916/a.naturalHeight);
+ const width=a.naturalWidth*scale,height=a.naturalHeight*scale;
+ ctx.drawImage(a,(900-width)/2,950-height,width,height);
  ctx.fillStyle='#1c2120';ctx.fillRect(0,950,900,250);ctx.textAlign='center';ctx.fillStyle='#ffe8b5';ctx.font='102px Brush,serif';ctx.fillText(p.name,450,1070,825);
  ctx.font='34px serif';ctx.fillText([p.group,p.alias?.split(' ')[0],p.role].filter(Boolean).join('　·　'),450,1140,834);
  ctx.strokeStyle='#cba45d';ctx.lineWidth=3;ctx.strokeRect(20,20,860,1160);c.toBlob(b=>saveBlob(b,p.name+'-三国.png'))
@@ -129,14 +132,14 @@ for(const [name,x,y] of [['曹操',44.6,43],['刘备',56.5,14],['诸葛亮',61.8
  const b=el('button');b.innerHTML=thumb(i)+cast[i].name;b.onclick=e=>openPerson(i,e);$('lineup').append(b);
  const pin=el('button');pin.setAttribute('aria-label','查看'+name);pin.style.cssText='left:'+x+'%;top:'+y+'%';pin.append(el('span','',cast[i].name));pin.onclick=b.onclick;$('pins').append(pin)
 }
-const groups=[...new Set(['全部','彩绘人物','蜀汉','曹魏','东吴','群雄','汉室','西晋','南中',...cast.map(p=>p.group)])];
+const groups=[...new Set(['全部','主要人物','蜀汉','曹魏','东吴','群雄','汉室','西晋','南中',...cast.map(p=>p.group)])];
 groups.forEach((v,i)=>{const b=el('button',i?'':'chosen',v);b.onclick=()=>{group=v;$('filters').querySelector('.chosen').classList.remove('chosen');b.className='chosen';renderBook()};$('filters').append(b)});
 function renderBook(){
  $('book').scrollTop=0;
  const q=$('query').value.trim().replace(/^字(?=.)/,"");visible=[];const out=document.createDocumentFragment();
  const score=p=>p.name===q?0:p.alias?.split(' ').includes(q)?1:p.name.includes(q)?2:p.alias?.includes(q)?3:4;
  cast.forEach((p,i)=>{
-   if((group==='全部'||p.group===group||group==='彩绘人物'&&p.portrait)&&match(p,q))visible.push(i);
+   if((group==='全部'||p.group===group||group==='主要人物'&&i<principals)&&match(p,q))visible.push(i);
  });
  if(q)visible.sort((a,b)=>score(cast[a])-score(cast[b]));
  visible.forEach(i=>{

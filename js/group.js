@@ -1,13 +1,14 @@
 // A continuous ensemble painting. Draw the ranks back to front, hit-test in reverse.
 const Roll=(()=>{
  const c=$('group'),ctx=c.getContext('2d'),W=4392,sky=new Image();
- const lead=cast.filter(p=>p.portrait).length;
+ const lead=Math.min(principals,cast.length);
+ const preview=new Image();
+ let printed=false;
  const tiers=[{count:lead,cols:32,pitch:178},{count:cast.length-lead,cols:39,pitch:148}];
  const H=380+tiers.reduce((sum,t)=>sum+Math.ceil(t.count/t.cols)*t.pitch,0);
- sky.src=window.offlineArt?.[0]||'art/sky.webp';sky.onload=paint;
  let z=0,ox=0,oy=0,base=1,w,h,focus=-1,moved=0,ready,frame=0;
  const spots=[],photos=[],pointers=new Map();
- // Place the principal cast centrally on the front ranks, facing inwards.
+ // Place the principal cast centrally on the front ranks.
  let next=0,baseY=H-74;
  for(const {count,cols,pitch} of tiers){
   const rows=Math.ceil(count/cols),step=(W-72)/cols;
@@ -23,6 +24,34 @@ const Roll=(()=>{
  function paint(){if(z&&!frame&&document.body.dataset.page==='scroll')frame=requestAnimationFrame(()=>{frame=0;ctx.clearRect(0,0,w,h);ctx.save();ctx.translate(ox,oy);ctx.scale(z,z);draw(ctx,false);ctx.restore()})}
  function draw(g,full){
    g.imageSmoothingEnabled=true;g.imageSmoothingQuality=full||z<.6?'high':'medium';
+   if(printed&&!full)g.drawImage(preview,0,0,W,H);
+   else background(g);
+   if(!printed||full||z>1){
+    for(let k=spots.length-1;k>=0;k--){
+     const {x,y,i,size:s,pitch}=spots[k];
+     if(!full&&(x*z+ox<-s*z||x*z+ox>w+s*z||y*z+oy<0||(y-s*1.5)*z+oy>h))continue;
+     if(!photos[i]&&printed){
+       const img=photos[i]=new Image();
+       img.decoding='async';img.onload=paint;img.src=art(i);
+     }
+     const img=photos[i];
+     if(!img?.naturalWidth)continue;
+     const sw=Math.min(img.naturalWidth,img.naturalHeight*.8);
+     g.drawImage(img,(img.naturalWidth-sw)/2,0,sw,sw*1.25,x-s/2,y+5-pitch,s,s*1.25);
+    }
+   }
+   if(full||z>.24){
+    for(const {i,x,y,size} of spots){
+     const name=cast[i].name;
+     if(!full&&((x+70)*z+ox<0||(x-70)*z+ox>w||y*z+oy<-20||y*z+oy>h+20))continue;
+     if(printed&&z<=1&&focus!==i)continue;
+     g.fillStyle=i===focus&&!full?'#bc3217':'#16191a';g.fillRect(x-size/2,y-size*.22,size,size*.22);
+     g.textAlign='center';g.font=Math.round(size*.2)+'px Brush,serif';g.fillStyle='#ffe4a6';g.fillText(name,x,y-5,size-8);
+    }
+   }
+   if(!full&&focus>=0){const {x,y,size,pitch}=spots[focus];g.lineWidth=3/z;g.strokeStyle='#ffce59';g.strokeRect(x-size/2,y-pitch+5,size,pitch-5)}
+ }
+ function background(g){
    g.fillStyle='#efdbb5';g.fillRect(0,0,W,H);
    if(sky.naturalWidth){g.drawImage(sky,0,0,W,980);
      const fade=g.createLinearGradient(0,250,0,980);fade.addColorStop(0,'#f4e2ba00');fade.addColorStop(1,'#efdbb5');
@@ -31,24 +60,7 @@ const Roll=(()=>{
    g.strokeStyle='#886842';g.lineWidth=3;g.strokeRect(10,10,W-20,H-20);
    g.textAlign='center';g.fillStyle='#271a17';g.font='132px Brush,serif';g.fillText('三 国 群 英 图',W/2,163);
    g.font='36px serif';g.fillText('汉末风云　·　三分归晋　　共 '+cast.length+' 位',W/2,230);
-   for(let k=spots.length-1;k>=0;k--){
-     const {x,y,i,size:s,pitch}=spots[k],img=photos[i];
-     if(!full&&(x*z+ox<-s*z||x*z+ox>w+s*z||y*z+oy<0||(y-s*1.5)*z+oy>h))continue;
-     if(!img?.naturalWidth)continue;
-     g.save();g.translate(x,y);if(!cast[i].portrait&&x>W/2)g.scale(-1,1);
-     g.fillStyle='#fae9ca';g.fillRect(-s/2,5-pitch,s,pitch-5);
-     g.drawImage(img,-s/2,5-pitch,s,s*1.25);g.restore();
-   }
    g.fillStyle='#50351f';g.font='27px serif';g.fillText('三 国 演 义　　·　　罗 贯 中　著',W/2,H-27);
-   if(full||z>.24){
-    for(const {i,x,y,size} of spots){
-     const name=cast[i].name;
-     if(!full&&((x+70)*z+ox<0||(x-70)*z+ox>w||y*z+oy<-20||y*z+oy>h+20))continue;
-     g.fillStyle=i===focus&&!full?'#bc3217':'#16191ae6';g.fillRect(x-size/2,y-size*.22,size,size*.22);
-     g.font=Math.round(size*.2)+'px Brush,serif';g.fillStyle='#ffe4a6';g.fillText(name,x,y-5,size-8);
-    }
-   }
-   if(!full&&focus>=0){const {x,y,size,pitch}=spots[focus];g.lineWidth=3/z;g.strokeStyle='#ffce59';g.strokeRect(x-size/2,y-pitch+5,size,pitch-5)}
  }
  function fit(){z=base;focus=-1;ox=(w-W*z)/2;oy=(h-H*z)/2;paint()}
  function bounds(){
@@ -57,14 +69,23 @@ const Roll=(()=>{
  }
  function zoom(x,y,k){const nz=Math.max(base,Math.min(3,z*k));ox=x+(ox-x)*nz/z;oy=y+(oy-y)*nz/z;z=nz;bounds()}
  function locate(i){focus=i;z=Math.max(1.4,base*3);ox=w/2-spots[i].x*z;oy=h/2-(spots[i].y-spots[i].pitch/2)*z;bounds();$('found').replaceChildren();$('locate').value=cast[i].name;$('locate').blur()}
- async function load(){
+ async function assemble(){
+   sky.src=window.offlineArt?.[0]||'art/sky.webp';sky.onload=paint;
    for(let i=0;i<cast.length;i+=20){
      await Promise.all(cast.slice(i,i+20).map(async(_,j)=>{
        const img=new Image(240,312);photos[i+j]=img;img.src=art(i+j);await img.decode()
      }));paint();
      await new Promise(resolve=>setTimeout(resolve,4));
    }
-   $('groupCount').textContent='全卷 '+cast.length+' 人';
+ }
+ async function load(){
+   // Serve the finished print at overview scale. Offline export assembles the original plates.
+   if(!window.offlineArt){
+     preview.src='art/scroll.jpg?v=3';
+     try{await preview.decode();printed=preview.naturalWidth===W&&preview.naturalHeight===H}catch{}
+   }
+   if(!printed)await assemble();
+   $('groupCount').textContent='全卷 '+cast.length+' 人';paint();
  }
  function show(){
    if(!ready){$('groupCount').textContent='正在展卷…';ready=load();document.fonts.ready.then(paint)}
@@ -108,7 +129,10 @@ const Roll=(()=>{
  document.addEventListener('pointerdown',e=>{if(!e.target.closest('.locate'))found.replaceChildren()});
  $('saveall').onclick=async()=>{
    const b=$('saveall');b.disabled=true;b.textContent='制图中';
-   try{await Promise.all([ready,sky.decode(),document.fonts.ready]);const paper=el('canvas');paper.width=W;paper.height=H;draw(paper.getContext('2d'),true);
+   try{
+   await ready;
+   if(printed){const link=el('a');link.href=preview.src;link.download='三国群英图.jpg';link.click();return}
+   await Promise.all([sky.decode(),document.fonts.ready]);const paper=el('canvas');paper.width=W;paper.height=H;draw(paper.getContext('2d'),true);
    paper.toBlob(blob=>blob?saveBlob(blob,'三国群英图.jpg'):say('请在桌面版保存'),'image/jpeg',.96)}
    catch{say('本地浏览器限制导出，请从在线版保存')}finally{b.disabled=false;b.textContent='保存合影'}
  };
