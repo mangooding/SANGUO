@@ -1,10 +1,10 @@
 // A continuous ensemble painting. Draw the ranks back to front, hit-test in reverse.
 const Roll=(()=>{
- const c=$('group'),ctx=c.getContext('2d'),W=4392,sky=new Image();
+ const c=$('group'),ctx=c.getContext('2d'),W=5304,sky=new Image();
  const lead=Math.min(principals,cast.length);
  const preview=new Image();
  let printed=false;
- const tiers=[{count:lead,cols:32,pitch:178},{count:cast.length-lead,cols:39,pitch:148}];
+ const tiers=[{count:lead,cols:32,pitch:216},{count:cast.length-lead,cols:48,pitch:148}];
  const H=380+tiers.reduce((sum,t)=>sum+Math.ceil(t.count/t.cols)*t.pitch,0);
  let z=0,ox=0,oy=0,base=1,w,h,focus=-1,moved=0,ready,frame=0;
  const spots=[],photos=[],pointers=new Map();
@@ -81,7 +81,7 @@ const Roll=(()=>{
  async function load(){
    // Serve the finished print at overview scale. Offline export assembles the original plates.
    if(!window.offlineArt){
-     preview.src='art/scroll.jpg?v=3';
+     preview.src='art/scroll.jpg?v=4';
      try{await preview.decode();printed=preview.naturalWidth===W&&preview.naturalHeight===H}catch{}
    }
    if(!printed)await assemble();

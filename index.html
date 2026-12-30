@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#171a19">
-<title>三国演义 · 江山如画</title><meta name="description" content="从桃园到三分归晋，翻阅国画连环画，泛舟赤壁，在三国群英图中查阅 603 篇人物小传与原著回目。">
-<link rel="icon" href="art/seal.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="album.css?v=3">
+<title>三国演义 · 江山如画</title><meta name="description" content="从桃园到三分归晋，翻阅国画连环画，泛舟赤壁，按一百二十回查阅人物绣像、小传与原著。">
+<link rel="icon" href="art/seal.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="album.css?v=4">
 </head>
 <body data-page="home">
 <header>
@@ -53,6 +53,15 @@
 </section>
 <section id="book" hidden><div class="paper">
 <div class="fore"><div><h2>人物志</h2><span id="count"></span></div><input type="search" id="query" placeholder="搜姓名、表字、身份、事迹" autocomplete="off" aria-label="筛选人物"></div>
+<div class="by-chapter">
+ <label for="byChapter">按回查人</label>
+ <button type="button" id="prevChapter" aria-label="上一回">‹</button>
+ <select id="byChapter"><option value="0">全书 · 一百二十回</option></select>
+ <button type="button" id="nextChapter" aria-label="下一回">›</button>
+ <button type="button" id="clearChapter" hidden>回到全书</button>
+ <a id="chapterText" target="_blank" rel="noopener" hidden>读原著 ↗</a>
+</div>
+<p id="chapterHint" hidden>按正文姓名、称谓及相关情节编目，含本回提及的人物。</p>
 <div id="filters"></div><div id="list"></div>
 </div></section>
 </main>
@@ -72,7 +81,7 @@
 </div></div></dialog>
 <div role="status" id="toast"></div>
 <audio id="track" preload="none" loop src="art/river.mp3"></audio>
-<script>if(location.protocol==="file:")document.write('<script src="art/offline.js"><'+'/script>')</script>
-<script src="data/cast.js?v=3"></script><script src="js/main.js?v=3"></script>
-<script src="js/album.js"></script><script src="js/group.js?v=3"></script><script src="js/lake.js"></script>
+<script>if(location.protocol==="file:")for(const pack of ['offline','supplement'])document.write('<script src="art/'+pack+'.js"><'+'/script>')</script>
+<script src="data/cast.js?v=4"></script><script src="js/main.js?v=4"></script>
+<script src="js/album.js"></script><script src="js/group.js?v=4"></script><script src="js/lake.js"></script>
 </body></html>

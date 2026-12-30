@@ -121,6 +121,29 @@ nav{gap:clamp(20px,3vw,60px)}.homefoot{height:13%}
 @media(max-width:760px){#graph b{font-size:16px}#graph button{width:39%}.center{font-size:16px}#name{font-size:clamp(24px,9vw,46px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+/* 逐回人物索引 */
+.by-chapter{display:flex;align-items:center;gap:10px;margin-top:20px;color:#632f1e}
+.by-chapter label{font:23px var(--call);white-space:nowrap;margin-right:5px}
+.by-chapter select,.by-chapter button{font-size:16px;font-family:inherit;color:inherit;background:#faedcf;border:var(--line);padding:7px 12px;height:38px}
+.by-chapter select{font:16px SimSun,serif;max-width:100%;min-width:0;cursor:pointer}
+.by-chapter button[aria-label]{font:24px/1 serif;padding:0;width:38px}
+.by-chapter button:disabled{opacity:.4;cursor:default}
+.by-chapter button:enabled:hover{background:var(--red);color:#fff6df}
+.by-chapter a{font-size:15px;color:#952f1b;text-decoration:underline;text-underline-offset:4px}
+#chapterHint{color:#785135;font-size:14px;line-height:1.6;margin-top:10px}
+.by-chapter~#filters{margin:16px 0 22px}
+@media(max-width:760px){
+ .by-chapter{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;gap:7px;margin-top:12px}
+ .by-chapter label{grid-column:1/3;grid-row:1;font-size:20px}
+ .by-chapter button[aria-label]{width:36px}
+ #byChapter{width:100%;padding:3px;font-size:clamp(11px,3.1vw,14px);text-overflow:ellipsis}
+ #prevChapter,#byChapter,#nextChapter{grid-row:2}
+ #clearChapter,#chapterText{grid-row:1;grid-column:2/4;justify-self:end;font-size:13px}
+ #clearChapter{background:transparent;border:0;padding:2px 6px;height:26px;margin-right:75px}
+ #chapterHint{font-size:12px}
+ .by-chapter~#filters{margin:8px 0 12px}
+}
+
 /* 人物小传 */
 #card{width:min(1100px,94vw)}
 #card .leaf{grid-template-columns:39% 61%;max-height:92dvh}
@@ -186,4 +209,10 @@ nav{gap:clamp(20px,3vw,60px)}.homefoot{height:13%}
  #card #name[data-size="long"]{font-size:min(4.3vw,32px)}
  #card #alias{font-size:13px;bottom:6%}
  #card #rank{font-size:12px;left:14px;top:14px;right:auto}
+}
+#name .which{display:block;font-size:.75em;line-height:1.25}
+#list .entry .longName{font-size:18px;text-wrap:balance}
+@media(max-width:480px){
+ #list .entry .longName{font-size:clamp(14px,4.1vw,18px)}
+ #card #alias{font-size:clamp(12px,3.45vw,15px)}
 }

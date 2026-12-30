@@ -3,7 +3,8 @@ const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const {createHash} = require('node:crypto');
 const names = require('../data/portraits.json');
-const cast = ['shu-wu','wei-jin','han-qun'].flatMap(stem=>require('../data/'+stem+'.json'));
+const cast = ['shu-wu','wei-jin','han-qun','supplement'].flatMap(stem=>require('../data/'+stem+'.json'));
+const chapters = require('../data/chapters.json');
 const people = new Map(cast.map(p=>[p.name,p]));
 const images = new Map();
 const errors = [];
@@ -43,6 +44,14 @@ for (const p of cast) {
     links.add(n);
   }
 }
+assert.equal(chapters.length,120);
+for(const [i,{title,people:list}] of chapters.entries()){
+  check(title&&list.length&&new Set(list).size===list.length,'回目为空或人名重复 '+(i+1));
+  for(const n of list)check(people.has(n),'回目缺人 '+(i+1)+' '+n);
+}
+for(const p of cast){
+  for(const n of p.chapters||[p.chapter])check(chapters[n-1]?.people.includes(p.name),'回目未索引 '+n+' '+p.name);
+}
 const pages=fs.readFileSync('js/album.js','utf8').split('const pages = [')[1].split('];')[0];
 let total=0;
 for(const [,list] of pages.matchAll(/,'([^']+)'\]/g)){
@@ -52,5 +61,5 @@ for(const [,list] of pages.matchAll(/,'([^']+)'\]/g)){
 assert.equal(total,24);
 if(errors.length){console.error(errors.join('，'));process.exit(1)}
 cast.sort((a,b)=>a.portrait-b.portrait);
-fs.writeFileSync('data/cast.js','window.CAST='+JSON.stringify(cast)+';\n');
+fs.writeFileSync('data/cast.js','window.CAST='+JSON.stringify(cast)+';\nwindow.CHAPTERS='+JSON.stringify(chapters)+';\n');
 console.log(cast.length+' 人，'+cast.reduce((a,p)=>a+p.links.length,0)+' 条关系，'+names.length+' 张彩像，'+total+' 幅画页');
