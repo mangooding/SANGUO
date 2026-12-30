@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#222523">
+<title>原著 · 三国演义</title>
+<link rel="icon" href="art/seal.svg">
+<link rel="stylesheet" href="reader.css">
+<script defer src="js/reader.js"></script>
+</head>
+<body>
+<header>
+ <div class="bar">
+  <a class="brand" href="index.html"><img src="art/seal.svg" alt="">三国演义</a>
+  <nav aria-label="翻阅原著">
+   <a id="prev" aria-label="上一回">‹</a>
+   <button id="top" title="回到本回开头"></button>
+   <a id="next" aria-label="下一回">›</a>
+  </nav>
+  <div class="type"><button id="smaller" aria-label="缩小字号">小</button><button id="larger" aria-label="放大字号">大</button></div>
+ </div>
+ <div class="strip">
+  <a id="back" href="index.html#book">人物志</a>
+  <button id="locate" hidden>定位原文</button>
+  <a id="all">本回人物</a>
+ </div>
+</header>
+<main>
+ <div class="chapter-head">
+  <div class="number" id="number"></div>
+  <h1 id="title"></h1>
+ </div>
+ <article id="prose" aria-labelledby="title">正在展卷…</article>
+ <footer><a id="reference" target="_blank" rel="noopener">维基文库对读 ↗</a><a id="continue"></a></footer>
+</main>
+</body>
+</html>

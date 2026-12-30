@@ -45,12 +45,32 @@ for (const p of cast) {
   }
 }
 assert.equal(chapters.length,120);
-for(const [i,{title,people:list}] of chapters.entries()){
+const appearances=new Map(cast.map(p=>[p.name,[]]));
+const mentions=new Map(cast.map(p=>[p.name,[]]));
+for(const [i,{title,people:list,mentions:reported}] of chapters.entries()){
   check(title&&list.length&&new Set(list).size===list.length,'回目为空或人名重复 '+(i+1));
-  for(const n of list)check(people.has(n),'回目缺人 '+(i+1)+' '+n);
+  const ch=i+1;
+  const text=fs.readFileSync('data/text/'+String(ch).padStart(3,'0')+'.js','utf8').trim();
+  assert(text.startsWith('window.CHAPTER_TEXT=')&&text.endsWith(';'),'原文格式 '+ch);
+  const entry=JSON.parse(text.slice('window.CHAPTER_TEXT='.length,-1));
+  assert.equal(entry.number,ch);
+  assert.equal(entry.title,title);
+  const {paragraphs,anchors}=entry;
+  check(paragraphs.length>0&&paragraphs.every(s=>s.trim()===s&&s.length&&!/[�□]/.test(s)),'原文段落 '+ch);
+  check(reported.length===new Set(reported).size&&reported.every(n=>list.includes(n)),'提及名单 '+ch);
+  check(Object.keys(anchors).length===list.length,'原文定位数量 '+ch);
+  for(const n of list){
+    check(people.has(n),'回目缺人 '+ch+' '+n);
+    const phrase=anchors[n];
+    check(typeof phrase==='string'&&phrase.trim().length>=2&&paragraphs.some(s=>s.includes(phrase)),'原文无法定位 '+ch+' '+n);
+    (reported.includes(n)?mentions:appearances).get(n)?.push(ch);
+  }
 }
 for(const p of cast){
   for(const n of p.chapters||[p.chapter])check(chapters[n-1]?.people.includes(p.name),'回目未索引 '+n+' '+p.name);
+  p.appearances=appearances.get(p.name);
+  p.mentions=mentions.get(p.name);
+  check(p.appearances.length+p.mentions.length>0,'无原文记录 '+p.name);
 }
 const pages=fs.readFileSync('js/album.js','utf8').split('const pages = [')[1].split('];')[0];
 let total=0;
@@ -63,3 +83,4 @@ if(errors.length){console.error(errors.join('，'));process.exit(1)}
 cast.sort((a,b)=>a.portrait-b.portrait);
 fs.writeFileSync('data/cast.js','window.CAST='+JSON.stringify(cast)+';\nwindow.CHAPTERS='+JSON.stringify(chapters)+';\n');
 console.log(cast.length+' 人，'+cast.reduce((a,p)=>a+p.links.length,0)+' 条关系，'+names.length+' 张彩像，'+total+' 幅画页');
+console.log(chapters.length+' 回，'+cast.reduce((a,p)=>a+p.appearances.length,0)+' 条出场，'+cast.reduce((a,p)=>a+p.mentions.length,0)+' 条提及');

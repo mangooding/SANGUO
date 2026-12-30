@@ -25,7 +25,8 @@ $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():docum
 if(!document.fullscreenEnabled)$('full').hidden=true;
 let page='home',current=-1,stack=[],pos=[0,0],sheet=0,group='全部',visible=cast.map((_,i)=>i),chapter=0;
 const chapters=window.CHAPTERS;
-const readURL=n=>'https://zh.wikisource.org/zh-hans/三國演義/第'+String(n).padStart(3,'0')+'回';
+const readURL=(n,name)=>'reader.html?chapter='+n+(name?'&name='+encodeURIComponent(name):'');
+let scope='all';
 function openPerson(i,ev){
  if(!cast[i]||current===i)return;
  pos=ev?.clientX?[ev.clientX-innerWidth/2,ev.clientY-innerHeight/2]:[0,0];
@@ -52,7 +53,7 @@ function route(){
  document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==page);
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+page));
  if(page==='book'&&(chapter!==ch||!$('list').childElementCount)){
-   if(chapter!==ch){group='全部';$('query').value=''}
+   if(chapter!==ch){group='全部';scope='all';$('query').value=''}
    chapter=ch;renderBook();
  }
  if(page==='scroll')Roll.show();
@@ -71,13 +72,23 @@ function renderBiography(i){
  $('role').textContent=p.role;
  $('story').replaceChildren(...p.bio.split('\n').map(t=>el('p','',t)));
  const source=$('source');
- source.replaceChildren(el('span','sourceLabel','原著选读'));
- for(const ch of p.chapters||[p.chapter]){
-   const a=el('a','chapter','第'+ch+'回 ↗');
-   a.href=readURL(ch);
-   a.target='_blank';a.rel='noopener';
-   a.setAttribute('aria-label','在维基文库阅读《三国演义》第'+ch+'回');
-   source.append(a);
+ source.replaceChildren();
+ for(const [kind,label,nums] of [['appeared','出场回目',p.appearances],['mentioned','仅被提及',p.mentions]]){
+   if(!nums.length)continue;
+   const section=el('details','record '+kind),head=el('summary'),body=el('div','parts');
+   section.open=true;
+   head.append(el('span','sourceLabel',label),el('small','',nums.length+' 回'));
+   for(const ch of nums){
+     const a=el('a','chapter'),num='第'+ch+'回',title=chapters[ch-1].title;
+     a.href=readURL(ch,p.name);a.target='_blank';a.rel='noopener';
+     a.setAttribute('aria-label',num+' '+title+'，阅读'+p.name+'相关原文');
+     if(chapter===ch&&page==='book')a.setAttribute('aria-current','true');
+     const caption=el('span','part-title');
+     for(const half of title.split(/\s+/))caption.append(el('span','',half));
+     a.append(el('span','part-number',num),caption,el('span','open-text','↗'));
+     body.append(a);
+   }
+   section.append(head,body);source.append(section);
  }
  Album.link(i);
 }
@@ -155,18 +166,30 @@ function renderBook(){
  $('byChapter').value=String(chapter);
  $('prevChapter').disabled=chapter<2;$('nextChapter').disabled=chapter>=chapters.length;
  $('clearChapter').hidden=$('chapterText').hidden=$('chapterHint').hidden=!chapter;
- if(chapter)$('chapterText').href=readURL(chapter);
+ if(chapter){
+   $('chapterText').href=readURL(chapter);
+   const {people,mentions}=chapters[chapter-1];
+   $('chapterHint').replaceChildren();
+   for(const [key,label,num] of [['all','本回全部',people.length],['appeared','出场',people.length-mentions.length],['mentioned','仅提及',mentions.length]]){
+     const b=el('button','',label+' '+num);
+     b.setAttribute('aria-pressed',String(scope===key));b.disabled=!num;
+     b.onclick=()=>{scope=key;renderBook()};
+     $('chapterHint').append(b);
+   }
+ }
  for(const b of $('filters').children)b.classList.toggle('chosen',b.textContent===group);
  const indexed=chapter?chapters[chapter-1].people.map(n=>byName.get(n)):null;
  const q=$('query').value.trim().replace(/^字(?=.)/,"");visible=[];const out=document.createDocumentFragment();
  const score=p=>p.name===q?0:p.alias?.split(' ').includes(q)?1:p.name.includes(q)?2:p.alias?.includes(q)?3:4;
  for(const i of indexed||cast.keys()){
    const p=cast[i];
+   if(chapter&&scope!=='all'&&p.mentions.includes(chapter)!==(scope==='mentioned'))continue;
    if((group==='全部'||p.group===group||group==='主要人物'&&i<principals||group==='本次补录'&&i>=603)&&match(p,q))visible.push(i);
  }
  if(q)visible.sort((a,b)=>score(cast[a])-score(cast[b]));
  visible.forEach(i=>{
  const p=cast[i],b=el('button','entry'),img=el('img');img.alt='';img.decoding="async";img.loading='lazy';img.src=art(i);
+ if(chapter&&p.mentions.includes(chapter))b.append(el('em','reference','提及'));
  const s=el('span',p.name.length>5?'longName':'',p.name);s.append(el('small','',aliasesOf(p)[0]||p.role));b.append(img,s);
  b.onclick=e=>openPerson(i,e);out.append(b);
  });

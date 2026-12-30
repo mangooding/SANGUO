@@ -211,6 +211,33 @@ nav{gap:clamp(20px,3vw,60px)}.homefoot{height:13%}
  #card #rank{font-size:12px;left:14px;top:14px;right:auto}
 }
 #name .which{display:block;font-size:.75em;line-height:1.25}
+#chapterHint{display:flex;gap:8px 18px;align-items:center;margin-top:14px}
+#chapterHint button{padding:2px 0;border-bottom:2px solid transparent}
+#chapterHint button[aria-pressed=true]{color:#8c2d19;border-color:currentColor;font-weight:bold}
+#chapterHint button:disabled{opacity:.55}
+.entry .reference{position:absolute;top:7px;left:7px;font:14px/1.4 SimSun,serif;background:#423629e6;color:#fff4d3;z-index:1;padding:2px 6px;letter-spacing:.09em}
+#source{display:block;padding-bottom:6px}
+#source .record{border-top:1px solid #91622f52;padding:2px 0 6px}
+#source summary{display:flex;gap:10px;align-items:center;padding:5px 0;cursor:pointer;list-style:none}
+#source summary::-webkit-details-marker{display:none}
+#source summary:after{content:'⌄';margin-left:auto;font:17px/1 serif;color:#855432}
+#source .record[open] summary:after{transform:rotate(180deg)}
+#source .sourceLabel{font:23px/1.45 var(--call);color:#802f1b}
+#source summary small{color:#765536;font-size:14px}
+#source .mentioned .sourceLabel{color:#655239}
+#source .chapter{display:grid;grid-template-columns:4.65em 1fr 1.1em;align-items:center;text-decoration:none;padding:7px 4px 7px 0;gap:5px;white-space:normal;border-top:1px solid #91521b22;line-height:1.48}
+#source .chapter[aria-current],#source .chapter:hover,#source .chapter:focus-visible{background:#ad602815}
+#source .part-title{display:flex;flex-wrap:wrap;column-gap:1em;color:#402f22;font-size:15px}
+#source .part-title span{white-space:nowrap}
+#source .part-number{font-size:15px;white-space:nowrap;text-align:center}
+#source .open-text{justify-self:end;color:#9b522d}
+#source .inStory{margin-bottom:12px}
+@media(max-width:720px){
+ #source .part-title{font-size:14px}
+ #source .part-number{font-size:14px}
+ #source .sourceLabel{font-size:21px}
+ #source .chapter{padding:6px 4px 6px 0;grid-template-columns:4.55em 1fr 1em}
+}
 #list .entry .longName{font-size:18px;text-wrap:balance}
 @media(max-width:480px){
  #list .entry .longName{font-size:clamp(14px,4.1vw,18px)}
