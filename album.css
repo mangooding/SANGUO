@@ -9,12 +9,8 @@ h1 small{font-size:.24em;margin-left:.12em;top:27%}
 .motto{font-size:min(2.1vw,4.6vh);letter-spacing:.25em;padding-left:.25em}
 .start{margin-top:min(3.6vh,44px)}.start a{width:43%;letter-spacing:.06em}.ink{background:#faebcfe8}
 nav{gap:clamp(20px,3vw,60px)}.homefoot{height:13%}
-.thumb img{top:-4%}.entry img{object-fit:cover;object-position:top}
+.entry img{object-fit:cover;object-position:top}
 .entry{background:linear-gradient(140deg,#faeacc,#d9be91)}
-#face{height:100%;object-fit:cover;object-position:50% 0;mask-image:linear-gradient(#000 60%,#0008 84%,#0001)}
-.portrait{background:linear-gradient(transparent 50%,#142023 90%),url(art/grain.svg),#f5dfb9}
-#rank{font-size:14px;letter-spacing:.15em}
-#story{line-height:1.68}#source a.inStory{display:inline-block;margin-left:1em;color:#96321b}
 #album{padding:calc(var(--nav) + 3.5vh) 4vw 2vh;background:linear-gradient(0deg,#ebe0c8ed,#fff6e5cf),url(art/sky.webp) center/cover;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;color:#332820}
 #album:before{content:'';position:fixed;inset:0;pointer-events:none;background:url(art/grain.svg);opacity:.75}
 .spread{position:relative;background:#f9efd9 url(art/grain.svg);width:min(100%,1550px,calc((100dvh - var(--nav) - 135px)*2.24));min-width:min(100%,935px);display:grid;grid-template-columns:63% 37%;box-shadow:0 1px 2px #6d43277a,0 3px #eee0c5,0 4px #b291664d,0 6px #f8ebd4,0 7px #8f735255,0 12px 35px #3c220922;border:1px solid #a5825155}
@@ -70,8 +66,6 @@ nav{gap:clamp(20px,3vw,60px)}.homefoot{height:13%}
 }
 @media(max-width:760px){
  nav{gap:0}nav a{font-size:14px}.tools{gap:9px}
- #face{object-fit:cover;object-position:50% 36%;mask-image:linear-gradient(90deg,#000 69%,transparent)}
- .portrait{background:linear-gradient(105deg,#f8e4c6 32%,#343935 66%,#132324)}
  #album{display:block;padding:calc(var(--nav) + 14px) 3vw 0}
  .spread{display:block;min-width:0;width:min(100%,580px);margin:auto}
  .picture{padding:4vw 4vw 2vw}#expand{outline-offset:3px}
@@ -82,7 +76,6 @@ nav{gap:clamp(20px,3vw,60px)}.homefoot{height:13%}
  .turn{font-size:15px;padding:14px 1vw 16px;position:sticky;bottom:0;margin:6px auto 0;background:linear-gradient(transparent,#ede3cd 16%);width:min(100%,580px)}
  #dots{display:none}#ch-list{grid-template-columns:repeat(2,1fr);font-size:14px}
  #ch-list h3{font-size:21px}.turn>button{background:#f6ebd6}
- #graph small{white-space:normal;line-height:1.15}
 }
 @media(max-width:760px) and (orientation:portrait),(min-width:761px) and (max-aspect-ratio:1/1){
  #home{background:linear-gradient(#f6dbba,#f6dfc3 52%,#393e39 81%)}
@@ -118,7 +111,6 @@ nav{gap:clamp(20px,3vw,60px)}.homefoot{height:13%}
  .start a{height:36px}#lineup button{gap:5px;font-size:15px}.thumb{width:36px}
 }
 @media(max-height:600px) and (orientation:portrait){:root{--nav:78px}header{height:78px}#lineup button{flex-direction:column}}
-@media(max-width:760px){#graph b{font-size:16px}#graph button{width:39%}.center{font-size:16px}#name{font-size:clamp(24px,9vw,46px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* 逐回人物索引 */
@@ -144,102 +136,12 @@ nav{gap:clamp(20px,3vw,60px)}.homefoot{height:13%}
  .by-chapter~#filters{margin:8px 0 12px}
 }
 
-/* 人物小传 */
-#card{width:min(1100px,94vw)}
-#card .leaf{grid-template-columns:39% 61%;max-height:92dvh}
-#card .info{padding:0 clamp(18px,2.25vw,36px) 18px;scrollbar-width:thin;scrollbar-color:#b79364 transparent}
-#card .cardnav{position:sticky;top:0;background:#f6e9cd url(art/grain.svg);height:52px;z-index:4}
-#card .cardnav button:focus-visible{outline:1px solid #966237;outline-offset:3px}
-.biohead{display:flex;gap:15px;align-items:center;flex-wrap:wrap;margin:3px 0 10px}
-#bioTitle{display:flex;gap:.38em;align-items:center;font:30px var(--call);letter-spacing:.06em;line-height:1.28;color:#832914}
-#bioTitle::before{content:'';display:block;width:5px;height:.93em;background:#a82d1a;clip-path:polygon(6% 7%,93% 0,100% 94%,0 100%)}
-#role{margin:0;padding-left:15px;font-family:inherit;font-size:16px;line-height:1.26;border-left:1px solid #87653c7a;color:#69402a}
-#otherNames:not(:empty){font-size:14px;line-height:1.6;color:#805033;margin:0 0 8px}
-#story{font-size:17px;line-height:1.82;min-height:0;letter-spacing:.035em;line-break:strict;text-align:justify;text-wrap:pretty}
-#story p+p{margin-top:.4em}
-#story p:not(:only-child){text-indent:2em}
-#source{display:flex;align-items:baseline;gap:.45em 1em;flex-wrap:wrap;padding:13px 0 16px;font-size:14px;line-height:1.6}
-#source .sourceLabel{color:#674123}
-#source a,#source a.inStory{color:#92331f;white-space:nowrap;text-decoration-color:#a6714e80;margin-left:0}
-#source a:hover{color:#b02511;text-decoration-color:currentColor}
-#card .relhead{padding-top:12px}
-#card .relhead h3{white-space:nowrap}
-#card #graph{height:clamp(234px,30vh,282px)}
-#card .cardops{padding-top:11px}
-@media(min-width:761px){
- #card .leaf{overflow:hidden}
- #card .info{overflow-y:auto;max-height:92dvh;overscroll-behavior:contain}
- #card .portrait{min-height:min(550px,86dvh);background:linear-gradient(#f4dfb9 37%,#a67850 64%,#172122 88%)}
- #card #face{object-fit:cover;object-position:50% 15%;height:min(100%,55vw,590px);top:0;bottom:auto;mask-image:linear-gradient(#000 69%,#0009 87%,transparent)}
- #card #name{font-size:clamp(45px,5.5vw,68px)}
- #card #name[data-size="long"]{font-size:min(3.6vw,45px)}
-}
-@media(max-width:950px) and (min-width:761px){
- #card .leaf{grid-template-columns:35% 65%}
- #card #face{height:48vw}
- #card .portrait{background:linear-gradient(#f4dfb9 22%,#a67850 43%,#172122 74%)}
- #story{font-size:16px}
-}
-@media(max-width:760px){
- #card .leaf{display:block;overscroll-behavior:contain}
- #card .portrait{height:min(34dvh,66vw)}
- #card .info{padding:0 16px 15px}
- #card .cardnav{height:43px}
- #card #face{width:56%;height:100%;object-position:50% 32%;mask-image:linear-gradient(90deg,#000 77%,transparent)}
- #card #name{bottom:37%}
- #card #name[data-size="medium"]{font-size:min(7.7vw,40px)}
- #card #name[data-size="long"]{font-size:min(5.65vw,36px)}
- #card #alias{bottom:13%;line-height:1.45;font-size:clamp(12px,3.6vw,15px);padding:0 10px;text-wrap:balance}
- .biohead{gap:8px;margin:1px 0 8px}
- #bioTitle{font-size:24px}
- #role{font-size:14px;padding-left:9px}
- #otherNames:not(:empty){font-size:13px;margin:0 0 5px}
- #story{font-size:16px;line-height:1.76;letter-spacing:.025em}
- #source{font-size:13px;gap:.42em .78em;padding:10px 0 11px}
- #card .relhead{flex-wrap:wrap;gap:7px}
- #card #graph{height:252px}
-}
-@media(max-height:560px) and (orientation:landscape){
- #card .leaf{display:grid;grid-template-columns:34% 66%;overflow:hidden}
- #card .portrait{height:92dvh;min-height:0;background:linear-gradient(#f3dbb0 33%,#152020 88%)}
- #card .info{overflow-y:auto;max-height:92dvh}
- #card #face{width:100%;height:85%;left:0;top:0;mask-image:linear-gradient(#000 65%,transparent)}
- #card #name,#card #alias{width:100%;text-align:center}
- #card #name,#card #name[data-size="medium"]{font-size:min(6vw,36px);bottom:13%}
- #card #name[data-size="long"]{font-size:min(4.3vw,32px)}
- #card #alias{font-size:13px;bottom:6%}
- #card #rank{font-size:12px;left:14px;top:14px;right:auto}
-}
-#name .which{display:block;font-size:.75em;line-height:1.25}
 #chapterHint{display:flex;gap:8px 18px;align-items:center;margin-top:14px}
 #chapterHint button{padding:2px 0;border-bottom:2px solid transparent}
 #chapterHint button[aria-pressed=true]{color:#8c2d19;border-color:currentColor;font-weight:bold}
 #chapterHint button:disabled{opacity:.55}
 .entry .reference{position:absolute;top:7px;left:7px;font:14px/1.4 SimSun,serif;background:#423629e6;color:#fff4d3;z-index:1;padding:2px 6px;letter-spacing:.09em}
-#source{display:block;padding-bottom:6px}
-#source .record{border-top:1px solid #91622f52;padding:2px 0 6px}
-#source summary{display:flex;gap:10px;align-items:center;padding:5px 0;cursor:pointer;list-style:none}
-#source summary::-webkit-details-marker{display:none}
-#source summary:after{content:'⌄';margin-left:auto;font:17px/1 serif;color:#855432}
-#source .record[open] summary:after{transform:rotate(180deg)}
-#source .sourceLabel{font:23px/1.45 var(--call);color:#802f1b}
-#source summary small{color:#765536;font-size:14px}
-#source .mentioned .sourceLabel{color:#655239}
-#source .chapter{display:grid;grid-template-columns:4.65em 1fr 1.1em;align-items:center;text-decoration:none;padding:7px 4px 7px 0;gap:5px;white-space:normal;border-top:1px solid #91521b22;line-height:1.48}
-#source .chapter[aria-current],#source .chapter:hover,#source .chapter:focus-visible{background:#ad602815}
-#source .part-title{display:flex;flex-wrap:wrap;column-gap:1em;color:#402f22;font-size:15px}
-#source .part-title span{white-space:nowrap}
-#source .part-number{font-size:15px;white-space:nowrap;text-align:center}
-#source .open-text{justify-self:end;color:#9b522d}
-#source .inStory{margin-bottom:12px}
-@media(max-width:720px){
- #source .part-title{font-size:14px}
- #source .part-number{font-size:14px}
- #source .sourceLabel{font-size:21px}
- #source .chapter{padding:6px 4px 6px 0;grid-template-columns:4.55em 1fr 1em}
-}
 #list .entry .longName{font-size:18px;text-wrap:balance}
 @media(max-width:480px){
  #list .entry .longName{font-size:clamp(14px,4.1vw,18px)}
- #card #alias{font-size:clamp(12px,3.45vw,15px)}
 }

@@ -6,23 +6,26 @@
 <meta name="theme-color" content="#222523">
 <title>原著 · 三国演义</title>
 <link rel="icon" href="art/seal.svg">
-<link rel="stylesheet" href="reader.css">
-<script defer src="js/reader.js"></script>
+<link rel="stylesheet" href="reader.css?v=6">
+<link rel="stylesheet" href="card.css?v=6">
+<script defer src="data/cast.js?v=6"></script><script defer src="js/card.js?v=6"></script>
+<script defer src="data/links.js?v=6"></script><script defer src="js/reader.js?v=6"></script>
 </head>
 <body>
 <header>
  <div class="bar">
   <a class="brand" href="index.html"><img src="art/seal.svg" alt="">三国演义</a>
   <nav aria-label="翻阅原著">
-   <a id="prev" aria-label="上一回">‹</a>
+   <a id="earlier" aria-label="上一回">‹</a>
    <button id="top" title="回到本回开头"></button>
-   <a id="next" aria-label="下一回">›</a>
+   <a id="later" aria-label="下一回">›</a>
   </nav>
   <div class="type"><button id="smaller" aria-label="缩小字号">小</button><button id="larger" aria-label="放大字号">大</button></div>
  </div>
  <div class="strip">
   <a id="back" href="index.html#book">人物志</a>
   <button id="locate" hidden>定位原文</button>
+  <button id="names" aria-pressed="true" title="显示或隐藏姓名标记">人名</button>
   <a id="all">本回人物</a>
  </div>
 </header>

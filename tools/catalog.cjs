@@ -5,7 +5,14 @@ const {createHash} = require('node:crypto');
 const names = require('../data/portraits.json');
 const cast = ['shu-wu','wei-jin','han-qun','supplement'].flatMap(stem=>require('../data/'+stem+'.json'));
 const chapters = require('../data/chapters.json');
+const identify = require('./identify.cjs');
+const rules = require('../data/reader-names.json');
+const readerLinks = [];
 const people = new Map(cast.map(p=>[p.name,p]));
+for(const n of Object.keys(rules.names))assert(people.has(n),'称谓缺少人物 '+n);
+for(const section of [rules.local,rules.context,rules.skip]){
+  for(const ch of Object.keys(section))assert(chapters[Number(ch)-1]&&String(Number(ch))===ch,'称谓回目有误 '+ch);
+}
 const images = new Map();
 const errors = [];
 const check=(condition,message)=>{ if(!condition)errors.push(message) };
@@ -56,6 +63,7 @@ for(const [i,{title,people:list,mentions:reported}] of chapters.entries()){
   assert.equal(entry.number,ch);
   assert.equal(entry.title,title);
   const {paragraphs,anchors}=entry;
+  readerLinks.push(identify(entry,chapters[i],people,rules));
   check(paragraphs.length>0&&paragraphs.every(s=>s.trim()===s&&s.length&&!/[�□]/.test(s)),'原文段落 '+ch);
   check(reported.length===new Set(reported).size&&reported.every(n=>list.includes(n)),'提及名单 '+ch);
   check(Object.keys(anchors).length===list.length,'原文定位数量 '+ch);
@@ -81,6 +89,7 @@ for(const [,list] of pages.matchAll(/,'([^']+)'\]/g)){
 assert.equal(total,24);
 if(errors.length){console.error(errors.join('，'));process.exit(1)}
 cast.sort((a,b)=>a.portrait-b.portrait);
+fs.writeFileSync('data/links.js','window.CHAPTER_LINKS=[\n'+readerLinks.map(row=>JSON.stringify(row)).join(',\n')+'\n];\n');
 fs.writeFileSync('data/cast.js','window.CAST='+JSON.stringify(cast)+';\nwindow.CHAPTERS='+JSON.stringify(chapters)+';\n');
 console.log(cast.length+' 人，'+cast.reduce((a,p)=>a+p.links.length,0)+' 条关系，'+names.length+' 张彩像，'+total+' 幅画页');
 console.log(chapters.length+' 回，'+cast.reduce((a,p)=>a+p.appearances.length,0)+' 条出场，'+cast.reduce((a,p)=>a+p.mentions.length,0)+' 条提及');

@@ -12,6 +12,7 @@
 - **赤壁巡游**共有六景，每景十二秒。从序幕点「赤壁巡游」会同时开启器乐配乐。拖动环视，滚轮或双指缩放，按空格暂停或继续。点场景中的头像查阅人物。没有 WebGL 时自动改用平面插画。
 - **三国群英图**合绘全册 1240 人，每人都有单独绘制的彩色绣像。可拖动、缩放、搜索定位，点画像进入人物卡。点「存为画像」可保存单人像，也可[下载整幅群英图](art/scroll.jpg)。
 - **人物志**收录 1240 篇人物小传，可按回目翻查，也支持按阵营、姓名、表字、身份和小传中的情节查找。从连环画或群英图点开人物，也能读到小传。48 位主要人物分两段讲述生平。每张卡分列「出场回目」和「仅被提及」。点回目打开本回全文，直接定位至人物相关语句。试读[诸葛亮](https://mangooding.github.io/SANGUO/#book/诸葛亮)、[貂蝉](https://mangooding.github.io/SANGUO/#book/貂蝉)和[祝融夫人](https://mangooding.github.io/SANGUO/#book/祝融夫人)。
+- **原著阅读**里，回目和正文中的朱色人名都能点开人物卡，关闭后回到原来的位置。试读[第四十二回](https://mangooding.github.io/SANGUO/reader.html?chapter=42&name=钟绅)，点「张翼德」「刘豫州」或「子龙」看各自的小传。点顶栏「人名」可隐藏或恢复标记。
 
 在人物卡中点关系图可接着读另一人的故事。箭头「←」标明从对方名下补入的关系。按左右键换人，按 Esc 关闭。
 
@@ -26,12 +27,13 @@
 | [蜀吴南中](data/shu-wu.json) · [魏晋](data/wei-jin.json) · [汉室群雄](data/han-qun.json) | 小传、称谓、回目和人物关系 |
 | [补录人物](data/supplement.json) · [逐回索引](data/chapters.json) | 新增小传和各回人物名单 |
 | [原文](data/text/) · [阅读页](reader.html) | 各回正文、人物定位词及阅读入口 |
+| [称谓校订](data/reader-names.json) · [人名识别](tools/identify.cjs) | 表字、别名、同名辨认和原句例外 |
 | [人物彩像次序](data/portraits.json) | 名称与图号一一对应，首张图号为 1 |
 | [连环画](js/album.js) | 六卷目录、图说、翻页与人物链接 |
 | [赤壁](js/lake.js) | 船楼、旗帜、江面倒影、雾气、火光与相机运动 |
 | [人物绣像](art/people/) · [群英图](js/group.js) | 1240 幅人物彩像、画卷排布和定位 |
 
-编目工具只用 Node.js 内置模块。在仓库根目录运行 `node tools/catalog.cjs` 校验画像、关系、回目、原文定位、画页和姓名并重建 `data/cast.js`。替换人物彩像或江景后运行 `node tools/offline.cjs` 更新离线贴图。双击本地 `index.html` 打开离线版，进入「群英图」保存合影并替换 `art/scroll.jpg`。线上版先展示这幅合影，放大后再载入可见人物的单幅彩像。如发现异文或遗漏，欢迎附版本和回目[提出校订](https://github.com/mangooding/SANGUO/issues)。
+编目工具只用 Node.js 内置模块。在仓库根目录运行 `node tools/catalog.cjs` 校验画像、关系、回目、原文定位、画页和姓名并重建 `data/cast.js` 和 `data/links.js`。运行 `node tools/test-reader.cjs` 检查原文人名链接。替换人物彩像或江景后运行 `node tools/offline.cjs` 更新离线贴图。双击本地 `index.html` 打开离线版，进入「群英图」保存合影并替换 `art/scroll.jpg`。线上版先展示这幅合影，放大后再载入可见人物的单幅彩像。如发现异文或遗漏，欢迎附版本和回目[提出校订](https://github.com/mangooding/SANGUO/issues)。
 
 ## 制作与许可
 
