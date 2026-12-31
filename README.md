@@ -14,7 +14,9 @@
 - **人物志**收录 1240 篇人物小传，可按回目翻查，也支持按阵营、姓名、表字、身份和小传中的情节查找。从连环画或群英图点开人物，也能读到小传。48 位主要人物分两段讲述生平。每张卡分列「出场回目」和「仅被提及」。点回目打开本回全文，直接定位至人物相关语句。试读[诸葛亮](https://mangooding.github.io/SANGUO/#book/诸葛亮)、[貂蝉](https://mangooding.github.io/SANGUO/#book/貂蝉)和[祝融夫人](https://mangooding.github.io/SANGUO/#book/祝融夫人)。
 - **原著阅读**里，回目和正文中的朱色人名都能点开人物卡，关闭后回到原来的位置。试读[第四十二回](https://mangooding.github.io/SANGUO/reader.html?chapter=42&name=钟绅)，点「张翼德」「刘豫州」或「子龙」看各自的小传。点顶栏「人名」可隐藏或恢复标记。
 
-在人物卡中点关系图可接着读另一人的故事。箭头「←」标明从对方名下补入的关系。按左右键换人，按 Esc 关闭。
+试着从[刘备的小传](https://mangooding.github.io/SANGUO/#book/刘备)点「关羽」，再从关羽的小传点「曹操」。点左上角的「‹ 关羽」就能回到关羽，再点「‹ 刘备」回到起点。浏览器后退键也能逐级返回，按 Esc 或点「×」直接关闭整组卡片。
+
+小传中的朱色人名和下方的关系图都能打开人物卡。箭头「←」标明从对方名下补入的关系。按左右键换人，返回时会恢复之前的阅读位置、回目折叠状态和关系图页码。
 
 名录按小说情节编写，含 **2,106 条有方向的关联**。同一对人物可以从双方各记一笔。[逐回核对表](research/逐回核对.md)列出各回出场及提及人数。试读[第四十二回](https://mangooding.github.io/SANGUO/#book/42)的[钟缙](https://mangooding.github.io/SANGUO/#book/42/钟缙)和[钟绅](https://mangooding.github.io/SANGUO/#book/42/钟绅)。详见[编目与画稿说明](research/编目与画稿.md)。
 
@@ -28,6 +30,7 @@
 | [补录人物](data/supplement.json) · [逐回索引](data/chapters.json) | 新增小传和各回人物名单 |
 | [原文](data/text/) · [阅读页](reader.html) | 各回正文、人物定位词及阅读入口 |
 | [称谓校订](data/reader-names.json) · [人名识别](tools/identify.cjs) | 表字、别名、同名辨认和原句例外 |
+| [小传称谓校订](data/biography-names.json) · [小传人名识别](tools/biographies.cjs) | 小传内的人名链接、同名人物和地名排除 |
 | [人物彩像次序](data/portraits.json) | 名称与图号一一对应，首张图号为 1 |
 | [连环画](js/album.js) | 六卷目录、图说、翻页与人物链接 |
 | [赤壁](js/lake.js) | 船楼、旗帜、江面倒影、雾气、火光与相机运动 |

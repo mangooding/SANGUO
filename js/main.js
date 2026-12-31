@@ -15,12 +15,20 @@ let scope='all';
 function openPerson(i,ev){
  if(!cast[i]||current===i)return;
  pos=ev?.clientX?[ev.clientX-innerWidth/2,ev.clientY-innerHeight/2]:[0,0];
- location.hash=pagePath()+'/'+encodeURIComponent(cast[i].name);
+ const url='#'+pagePath()+'/'+encodeURIComponent(cast[i].name);
+ if(dialog.open)visitPerson(i,url);else location.hash=url;
 }
 const pagePath=()=>page==='album'?page+'/'+Album.number():page==='book'&&chapter?'book/'+chapter:page;
-function closeCard(){
- if(current>=0){history.replaceState(null,'','#'+pagePath());route()}
+function exitCards(destination){
+ if(current<0)return;
+ const finish=()=>{history.replaceState(null,'','#'+destination);route()};
+ const depth=cardFrame(current).depth;
+ if(depth){
+   window.addEventListener('popstate',finish,{once:true});
+   history.go(-depth);
+ }else finish();
 }
+function closeCard(){exitCards(pagePath())}
 function change(n){
  const a=page==='book'&&visible.includes(current)&&visible.length>1?visible:cast.map((_,i)=>i);
  openPerson(a[(a.indexOf(current)+n+a.length)%a.length]);
@@ -59,7 +67,7 @@ function route(){
 }
 cardActions={open:openPerson,close:closeCard,step:change,
  chapter:()=>page==='book'?chapter:0,extra:i=>Album.link(i),
- locate:i=>{history.replaceState(null,'','#scroll');route();Roll.locate(i)},
+ locate:i=>exitCards('scroll/locate/'+encodeURIComponent(cast[i].name)),
  link:()=>location.protocol==='file:'?'https://mangooding.github.io/SANGUO/'+location.hash:location.href
 };
 document.addEventListener('keydown',e=>{if(!dialog.open&&page==='lake'&&e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();$('toggle').click()}});

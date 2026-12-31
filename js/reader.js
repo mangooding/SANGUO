@@ -23,23 +23,33 @@
  const order=chapters[number-1].people.map(n=>byName.get(n));
  const cardURL=i=>index+'/'+encodeURIComponent(cast[i].name);
  let marked=null,origin,readingY,readingTitle;
- function open(i,event){
-   if(!cast[i]||i===current)return;
+ function rememberPage(event){
    if(!dialog.open){
      origin=event?.currentTarget;
      readingY=window.scrollY;
      readingTitle=document.title;
    }
-   if(event?.detail)pos=[event.clientX-innerWidth/2,event.clientY-innerHeight/2];
-   showPerson(i);
  }
- function close(){
+ function open(i,event){
+   if(!cast[i]||i===current)return;
+   rememberPage(event);
+   if(event?.detail)pos=[event.clientX-innerWidth/2,event.clientY-innerHeight/2];
+   visitPerson(i,location.href);
+ }
+ window.addEventListener('popstate',e=>{
+   const target=e.state?.card?.id;
+   if(cast[target]){
+     rememberPage();
+     showPerson(target);
+     return;
+   }
+   if(!dialog.open)return;
    hidePerson();
    document.title=readingTitle;
    origin?.focus({preventScroll:true});
    window.scrollTo(0,readingY);
- }
- cardActions={open,close,chapter:()=>number,
+ });
+ cardActions={open,close:()=>history.go(-cardFrame(current).depth),chapter:()=>number,
    step:d=>{
      const k=order.indexOf(current);
      open(k<0?(current+d+cast.length)%cast.length:order[(k+d+order.length)%order.length]);

@@ -31,16 +31,54 @@ document.body.insertAdjacentHTML('beforeend',`<dialog id="card" aria-labelledby=
 </div></div></dialog>
 <div role="status" id="toast"></div>`);
 const dialog=$('card'),leaf=dialog.querySelector('.leaf');
-let current=-1,stack=[],pos=[0,0],sheet=0,cardActions;
-function showPerson(target){
-   if(stack.at(-1)===target)stack.pop();else if(current>=0&&current!==target)stack.push(current);
-   current=target;sheet=0;renderCard();
+const info=dialog.querySelector('.info');
+let current=-1,pos=[0,0],sheet=0,cardActions;
+// Each visit gets its own history entry, including a repeat visit to the same person.
+function cardFrame(i){
+ const frame=history.state?.card;
+ return frame?.id===i?frame:{id:i,depth:0,previous:-1};
 }
-function hidePerson(){current=-1;stack=[];dialog.close()}
+function visitPerson(target,url){
+ let depth=0;
+ if(current>=0){
+   const frame=cardFrame(current);
+   depth=frame.depth;
+   const focus=[...dialog.querySelectorAll('#story a,#graph button')].indexOf(document.activeElement);
+   const closed=[...$('source').querySelectorAll('details')].map(d=>!d.open);
+   history.replaceState({card:{...frame,sheet,focus,closed,top:info.scrollTop,outer:leaf.scrollTop}},'');
+ }
+ history.pushState({card:{id:target,depth:depth+1,previous:current}},'',url);
+ showPerson(target);
+}
+function showPerson(target){
+ const frame=cardFrame(target);
+ current=target;sheet=frame.sheet||0;renderCard(frame);
+}
+function hidePerson(){current=-1;dialog.close()}
 function renderBiography(i){
  const p=cast[i];
  $('role').textContent=p.role;
- $('story').replaceChildren(...p.bio.split('\n').map(t=>el('p','',t)));
+ $('story').replaceChildren(...p.bio.split('\n').map((text,k)=>{
+   const line=el('p');
+   let cursor=0;
+   for(const [start,length,j]of p.bioLinks[k]){
+     const other=cast[j],a=el('a','bio-name',text.slice(start,start+length));
+     a.dataset.person=other.name;
+     a.href='index.html#book/'+encodeURIComponent(other.name);
+     a.title=other.name+' · '+other.role;
+     a.setAttribute('aria-haspopup','dialog');
+     a.setAttribute('aria-label','查看'+other.name+'的人物卡');
+     a.onclick=e=>{
+       if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+       e.preventDefault();
+       if(!e.detail||window.getSelection().isCollapsed)cardActions.open(j,e);
+     };
+     line.append(text.slice(cursor,start),a);
+     cursor=start+length;
+   }
+   line.append(text.slice(cursor));
+   return line;
+ }));
  const source=$('source');
  source.replaceChildren();
  for(const [kind,label,nums] of [['appeared','出场回目',p.appearances],['mentioned','仅被提及',p.mentions]]){
@@ -62,10 +100,12 @@ function renderBiography(i){
  }
  cardActions.extra?.(i);
 }
-function renderCard(){
+function renderCard(frame){
  const p=cast[current];
  document.title=p.name+' · 三国演义';
- $('goBack').textContent=stack.length?'‹ '+cast[stack.at(-1)].name:'‹ 返回';
+ const previous=cast[frame.previous];
+ $('goBack').textContent=previous?'‹ '+previous.name:'‹ 返回';
+ $('goBack').title=previous?'返回'+previous.name+'的人物卡':'关闭人物卡';
  $('name').textContent=shortName(p);
  if(shortName(p)!==p.name)$('name').append(el('span','which',p.name.slice(shortName(p).length)));
  $('name').dataset.size=p.name.length>=5?'long':p.name.length===4?'medium':'short';
@@ -77,8 +117,11 @@ function renderCard(){
  $('rank').textContent=p.group;
  $('face').src=art(current);$('face').alt=p.name;
  renderBiography(current);graph();if(!dialog.open)dialog.showModal();
- dialog.querySelector('.info').scrollTop=0;
- leaf.scrollTop=0;leaf.classList.remove('flip');leaf.style.setProperty('--x',pos[0]*.55+'px');leaf.style.setProperty('--y',pos[1]*.55+'px');
+ $('source').querySelectorAll('details').forEach((d,k)=>d.open=!frame.closed?.[k]);
+ info.scrollTop=frame.top||0;leaf.scrollTop=frame.outer||0;
+ const focus=dialog.querySelectorAll('#story a,#graph button')[frame.focus];
+ (focus||$('goBack')).focus({preventScroll:true});
+ leaf.classList.remove('flip');leaf.style.setProperty('--x',pos[0]*.55+'px');leaf.style.setProperty('--y',pos[1]*.55+'px');
  void leaf.offsetWidth;leaf.classList.add('flip');pos=[0,0];
 }
 function graph(){
@@ -97,7 +140,7 @@ function graph(){
  g.querySelectorAll('button').forEach(b=>b.onclick=e=>cardActions.open(+b.dataset.i,e));
  $('degree').title='← 表示从相邻人物指向本人的关联';
 }
-$('goBack').onclick=()=>stack.length?cardActions.open(stack.at(-1)):cardActions.close();
+$('goBack').onclick=()=>cardFrame(current).previous>=0?history.back():cardActions.close();
 $('close').onclick=()=>cardActions.close();$('prev').onclick=()=>cardActions.step(-1);$('next').onclick=()=>cardActions.step(1);
 dialog.oncancel=e=>{e.preventDefault();cardActions.close()};dialog.onclick=e=>{if(e.target===dialog)cardActions.close()};
 $('inScroll').onclick=()=>cardActions.locate(current);

@@ -59,3 +59,36 @@ assert.deepEqual(forms.get('119 晋王'),[...Array(3).fill('司马昭'),...Array
 for(const key of ['16 公明','17 子明','29 许家三客','29 许贡家客','42 张翼','42 许昌','117 琅琊王'])
   assert(!forms.has(key),'误认 '+key);
 console.log(CHAPTERS.length+' 回，'+total+' 处原文人名链接，指向 '+people.size+' 张人物卡');
+
+const biographies=new Map();
+let bioCount=0;
+for(const p of CAST){
+  const paragraphs=p.bio.split('\n');
+  assert.equal(p.bioLinks.length,paragraphs.length,p.name);
+  const refs=new Map();
+  for(const [k,spans]of p.bioLinks.entries()){
+    const text=paragraphs[k];
+    let end=0;
+    for(const [start,len,id]of spans){
+      const name=CAST[id]?.name;
+      assert(name&&name!==p.name&&start>=end&&len>0&&start+len<=text.length,'小传错链或重叠 '+p.name);
+      end=start+len;
+      const term=text.slice(start,end);
+      assert(!/[\uD800-\uDFFF]/u.test(term),'小传断字 '+p.name);
+      if(!refs.has(term))refs.set(term,new Set());
+      refs.get(term).add(name);
+      bioCount++;
+    }
+  }
+  biographies.set(p.name,refs);
+}
+for(const [owner,term,name]of [
+  ['刘备','关羽','关羽'],['关羽','刘备','刘备'],['关羽','曹操','曹操'],
+  ['曹操','献帝','刘协'],['庞统','卧龙','诸葛亮'],['司马徽','凤雏','庞统'],
+  ['潘璋','马忠','马忠（吴）'],['祝融夫人','马忠','马忠（蜀）'],
+  ['袁熙','张南','张南（幽州）'],['孙桓','张南','张南（蜀）'],
+  ['孙峻','吴主','孙亮'],['王戎','吴主','孙皓'],['臧旻','许昌','许昌']
+])assert.deepEqual([...biographies.get(owner).get(term)||[]],[name],owner+' → '+term);
+for(const [owner,term]of [['张辽','许昌'],['张郃','张先'],['王谋','王允'],['赵统','云长'],['潘璋','山民']])
+  assert(!biographies.get(owner).has(term),'小传误认 '+owner+' → '+term);
+console.log(biographies.size+' 篇小传，'+bioCount+' 处人物链接');

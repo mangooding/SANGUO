@@ -89,6 +89,8 @@ for(const [,list] of pages.matchAll(/,'([^']+)'\]/g)){
 assert.equal(total,24);
 if(errors.length){console.error(errors.join('，'));process.exit(1)}
 cast.sort((a,b)=>a.portrait-b.portrait);
+const bioCount=require('./biographies.cjs')(people);
+console.log(cast.length+' 篇小传，'+bioCount+' 处人物链接');
 fs.writeFileSync('data/links.js','window.CHAPTER_LINKS=[\n'+readerLinks.map(row=>JSON.stringify(row)).join(',\n')+'\n];\n');
 fs.writeFileSync('data/cast.js','window.CAST='+JSON.stringify(cast)+';\nwindow.CHAPTERS='+JSON.stringify(chapters)+';\n');
 console.log(cast.length+' 人，'+cast.reduce((a,p)=>a+p.links.length,0)+' 条关系，'+names.length+' 张彩像，'+total+' 幅画页');
